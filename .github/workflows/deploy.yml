@@ -123,26 +123,42 @@ jobs:
       - name: Deploy immutable GHCR images via SSH with auto-rollback
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         env:
-          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/kony-dashboard' }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || vars.DEPLOY_PATH || '/opt/kony-dashboard' }}
           COMPOSE_PROFILES: ${{ vars.DEPLOY_COMPOSE_PROFILE || '' }}
           GHCR_OWNER: ${{ github.repository_owner }}
           GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
           IMAGE_TAG: ${{ github.sha }}
+          REPO_URL: https://github.com/${{ github.repository }}.git
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           port: ${{ secrets.DEPLOY_PORT || 22 }}
           fingerprint: ${{ secrets.DEPLOY_SSH_FINGERPRINT }}
-          envs: DEPLOY_PATH,COMPOSE_PROFILES,GHCR_OWNER,GHCR_READ_TOKEN,IMAGE_TAG
+          envs: DEPLOY_PATH,COMPOSE_PROFILES,GHCR_OWNER,GHCR_READ_TOKEN,IMAGE_TAG,REPO_URL
           script_stop: true
           script: |
             set -euo pipefail
+
+            if [ ! -d "$DEPLOY_PATH/.git" ]; then
+              echo "Bootstrapping repository at $DEPLOY_PATH..."
+              mkdir -p "$DEPLOY_PATH"
+              cd "$DEPLOY_PATH"
+              git init -b master --object-format=sha256
+              git remote add origin "$REPO_URL"
+              git fetch origin master
+              git checkout -f master
+            fi
 
             cd "$DEPLOY_PATH"
             PREV_SHA="$(git rev-parse HEAD)"
             GHCR_OWNER="${GHCR_OWNER,,}"
             export GHCR_OWNER IMAGE_TAG COMPOSE_PROFILES
+
+            if [ ! -f deploy/.env ]; then
+              echo "ERROR: $DEPLOY_PATH/deploy/.env is missing. Create it from deploy/.env.example before deploying."
+              exit 1
+            fi
 
             if [ -n "${GHCR_READ_TOKEN:-}" ]; then
               printf '%s' "$GHCR_READ_TOKEN" | docker login ghcr.io -u "$GHCR_OWNER" --password-stdin >/dev/null
