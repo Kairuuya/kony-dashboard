@@ -84,6 +84,11 @@ case ",${COMPOSE_PROFILES:-}," in
 esac
 case ",${COMPOSE_PROFILES:-}," in
   *,tunnel,*) compose_cmd up -d cloudflared ;;
+  *)
+    if grep -Eq '^CLOUDFLARE_TUNNEL_TOKEN=[^[:space:]]+' "$ENV_FILE" 2>/dev/null; then
+      compose_cmd --profile tunnel up -d cloudflared
+    fi
+    ;;
 esac
 compose_cmd up -d edge
 

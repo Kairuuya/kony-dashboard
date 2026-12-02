@@ -108,7 +108,7 @@ services:
 
   cloudflared:
     profiles: ["tunnel"]
-    image: cloudflare/cloudflared:2026.2.0
+    image: cloudflare/cloudflared:latest
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
