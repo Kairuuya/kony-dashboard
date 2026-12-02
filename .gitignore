@@ -1,0 +1,33 @@
+# Dependencies & build artifacts
+node_modules/
+apps/web/dist/
+apps/web/.vite/
+apps/api/bin/
+apps/api/tmp/
+
+# Environment files & secrets
+.env
+.env.*
+!.env.example
+deploy/.env
+deploy/.env.*
+!deploy/.env.example
+*.xlsx
+
+# IDE & OS
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Coverage & test artifacts
+coverage/
+*.out
+test-results/
+playwright-report/
+
+# Blue-Green runtime state files
+deploy/.active_slot
+deploy/.deployed_image_tag
+deploy/.edge.Caddyfile

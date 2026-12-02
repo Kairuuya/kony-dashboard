@@ -1,0 +1,11 @@
+node_modules
+apps/web/node_modules
+apps/web/dist
+.git
+.env
+.env.*
+!.env.example
+deploy/.env
+deploy/.env.*
+!deploy/.env.example
+Data Ax Sistem.xlsx

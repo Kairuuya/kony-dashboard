@@ -1,0 +1,182 @@
+import { lazy, Suspense, type ReactNode } from 'react'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
+import { PageSkeleton } from '../components/ui/query-states'
+import { ProtectedRoute } from '../features/auth/protected-route'
+import { AppShell } from '../layouts/app-shell'
+
+const AuditLogsPage = lazy(() =>
+  import('../features/admin/audit-logs-page').then((m) => ({
+    default: m.AuditLogsPage,
+  })),
+)
+const SettingsPage = lazy(() =>
+  import('../features/admin/settings-page').then((m) => ({
+    default: m.SettingsPage,
+  })),
+)
+const UsersPage = lazy(() =>
+  import('../features/admin/users-page').then((m) => ({
+    default: m.UsersPage,
+  })),
+)
+const LoginPage = lazy(() =>
+  import('../features/auth/login-page').then((m) => ({
+    default: m.LoginPage,
+  })),
+)
+const SetupPage = lazy(() =>
+  import('../features/auth/setup-page').then((m) => ({
+    default: m.SetupPage,
+  })),
+)
+const AccountPage = lazy(() =>
+  import('../features/auth/account-page').then((m) => ({
+    default: m.AccountPage,
+  })),
+)
+const BatchesPage = lazy(() =>
+  import('../features/batches/batches-page').then((m) => ({
+    default: m.BatchesPage,
+  })),
+)
+const AnalyticsPage = lazy(() =>
+  import('../features/dashboard/analytics-page').then((m) => ({
+    default: m.AnalyticsPage,
+  })),
+)
+const DashboardPage = lazy(() =>
+  import('../features/dashboard/dashboard-page').then((m) => ({
+    default: m.DashboardPage,
+  })),
+)
+const ImportHistoryPage = lazy(() =>
+  import('../features/imports/import-history-page').then((m) => ({
+    default: m.ImportHistoryPage,
+  })),
+)
+const ImportPage = lazy(() =>
+  import('../features/imports/import-page').then((m) => ({
+    default: m.ImportPage,
+  })),
+)
+const ImportPreviewPage = lazy(() =>
+  import('../features/imports/import-preview-page').then((m) => ({
+    default: m.ImportPreviewPage,
+  })),
+)
+const ItemsPage = lazy(() =>
+  import('../features/items/items-page').then((m) => ({
+    default: m.ItemsPage,
+  })),
+)
+const OrderDetailPage = lazy(() =>
+  import('../features/production-orders/order-detail-page').then((m) => ({
+    default: m.OrderDetailPage,
+  })),
+)
+const OrdersPage = lazy(() =>
+  import('../features/production-orders/orders-page').then((m) => ({
+    default: m.OrdersPage,
+  })),
+)
+const ReportsPage = lazy(() =>
+  import('../features/reports/reports-page').then((m) => ({
+    default: m.ReportsPage,
+  })),
+)
+const WorkCentersPage = lazy(() =>
+  import('../features/work-centers/work-centers-page').then((m) => ({
+    default: m.WorkCentersPage,
+  })),
+)
+
+function withSuspense(node: ReactNode) {
+  return <Suspense fallback={<PageSkeleton />}>{node}</Suspense>
+}
+
+const routes = [
+  {
+    path: '/login',
+    element: withSuspense(<LoginPage />),
+  },
+  {
+    path: '/setup',
+    element: withSuspense(<SetupPage />),
+  },
+  {
+    path: '/',
+    element: (
+      <ProtectedRoute>
+        <AppShell />
+      </ProtectedRoute>
+    ),
+    children: [
+      { index: true, element: withSuspense(<DashboardPage />) },
+      { path: 'orders', element: withSuspense(<OrdersPage />) },
+      { path: 'orders/:productionCode', element: withSuspense(<OrderDetailPage />) },
+      { path: 'analytics', element: withSuspense(<AnalyticsPage />) },
+      { path: 'work-centers', element: withSuspense(<WorkCentersPage />) },
+      { path: 'items', element: withSuspense(<ItemsPage />) },
+      { path: 'batches', element: withSuspense(<BatchesPage />) },
+      { path: 'reports', element: withSuspense(<ReportsPage />) },
+      { path: 'account', element: withSuspense(<AccountPage />) },
+      {
+        path: 'imports',
+        element: (
+          <ProtectedRoute allowedRoles={['admin', 'production_manager']}>
+            {withSuspense(<ImportHistoryPage />)}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'imports/new',
+        element: (
+          <ProtectedRoute allowedRoles={['admin', 'production_manager']}>
+            {withSuspense(<ImportPage />)}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'imports/:importId',
+        element: (
+          <ProtectedRoute allowedRoles={['admin', 'production_manager']}>
+            {withSuspense(<ImportPreviewPage />)}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/users',
+        element: (
+          <ProtectedRoute allowedRoles={['admin']}>
+            {withSuspense(<UsersPage />)}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/audit-logs',
+        element: (
+          <ProtectedRoute allowedRoles={['admin']}>
+            {withSuspense(<AuditLogsPage />)}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/settings',
+        element: (
+          <ProtectedRoute allowedRoles={['admin']}>
+            {withSuspense(<SettingsPage />)}
+          </ProtectedRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: '*',
+    element: <Navigate to="/" replace />,
+  },
+]
+
+export function AppRouter() {
+  const router = createBrowserRouter(routes)
+  return <RouterProvider router={router} />
+}

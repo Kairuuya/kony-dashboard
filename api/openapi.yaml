@@ -1,0 +1,538 @@
+openapi: 3.1.0
+info:
+  title: Kony Production Monitoring API
+  version: 0.1.0
+  description: Authenticated modular-monolith API for production-order monitoring and snapshot imports.
+servers:
+  - url: /
+paths:
+  /health/live:
+    get:
+      operationId: getHealthLive
+      summary: Process liveness check
+      responses:
+        "200":
+          description: Service process is alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /health/ready:
+    get:
+      operationId: getHealthReady
+      summary: Database and dependency readiness check
+      responses:
+        "200":
+          description: Dependencies are ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+        "503":
+          description: Required dependency is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/auth/login:
+    post:
+      operationId: loginWithPassword
+      summary: Authenticate using username or email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Authenticated session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSessionResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/auth/google/start:
+    get:
+      operationId: startGoogleOAuth
+      summary: Redirect browser to Google OAuth 2.0 consent screen with PKCE
+      parameters:
+        - name: redirectTo
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect to Google OAuth endpoint
+        "503":
+          description: Google OAuth is not enabled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/auth/google/callback:
+    get:
+      operationId: handleGoogleOAuthCallback
+      summary: Complete Google OAuth 2.0 callback for pre-provisioned active users
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect back to web application after session cookie issuance
+        "403":
+          description: Google account is not pre-provisioned or inactive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/auth/logout:
+    post:
+      operationId: logoutSession
+      summary: Revoke current browser session
+      responses:
+        "204":
+          description: Session revoked
+        "401":
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/auth/me:
+    get:
+      operationId: getCurrentUser
+      summary: Return current authenticated user principal and auth capabilities
+      responses:
+        "200":
+          description: Current user principal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthMeResponse"
+        "401":
+          description: Unauthenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/v1/auth/providers:
+    get:
+      operationId: getAuthProviders
+      summary: Public authentication capabilities (local password and optional Google OAuth)
+      responses:
+        "200":
+          description: Enabled authentication methods
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthProvidersResponse"
+  /api/v1/dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      summary: KPI summary for latest or selected snapshot
+      responses:
+        "200":
+          description: Dashboard KPI summary
+  /api/v1/analytics/production-trend:
+    get:
+      operationId: getProductionTrend
+      summary: Schedule-date trend at day/week/month granularity
+      responses:
+        "200":
+          description: Trend data points
+  /api/v1/analytics/status-distribution:
+    get:
+      operationId: getStatusDistribution
+      summary: Exact source status counts
+      responses:
+        "200":
+          description: Status distribution
+  /api/v1/analytics/quantity-by-work-center:
+    get:
+      operationId: getQuantityByWorkCenter
+      summary: Quantity aggregated by work center
+      responses:
+        "200":
+          description: Work-center breakdown
+  /api/v1/analytics/quantity-by-module:
+    get:
+      operationId: getQuantityByModule
+      summary: Quantity aggregated by ModuleID
+      responses:
+        "200":
+          description: Module breakdown
+  /api/v1/analytics/top-items:
+    get:
+      operationId: getTopItems
+      summary: Top items by quantity
+      responses:
+        "200":
+          description: Top items list
+  /api/v1/analytics/batch-distribution:
+    get:
+      operationId: getBatchDistribution
+      summary: Order and quantity distribution by production batch
+      responses:
+        "200":
+          description: Batch distribution
+  /api/v1/analytics/snapshot-compare:
+    get:
+      operationId: compareSnapshots
+      summary: Side-by-side comparison between baseSnapshotId and targetSnapshotId
+      responses:
+        "200":
+          description: Snapshot comparison summary
+  /api/v1/production-orders:
+    get:
+      operationId: listProductionOrders
+      summary: Paginated, filtered, and sorted production orders
+      responses:
+        "200":
+          description: Paginated production orders
+  /api/v1/production-orders/{productionCode}:
+    get:
+      operationId: getProductionOrder
+      summary: Production order detail
+      parameters:
+        - name: productionCode
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Production order detail
+  /api/v1/production-orders/{productionCode}/history:
+    get:
+      operationId: getProductionOrderHistory
+      summary: Append-only change history for a production order
+      parameters:
+        - name: productionCode
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paginated order history
+  /api/v1/work-centers:
+    get:
+      operationId: listWorkCenters
+      summary: Work-center summary with raw casing variants
+      responses:
+        "200":
+          description: Work-center list
+  /api/v1/items:
+    get:
+      operationId: listItems
+      summary: Paginated item summary
+      responses:
+        "200":
+          description: Item summary list
+  /api/v1/batches:
+    get:
+      operationId: listBatches
+      summary: Production batch summary
+      responses:
+        "200":
+          description: Batch summary list
+  /api/v1/imports:
+    get:
+      operationId: listImportBatches
+      summary: Paginated import batch history
+      responses:
+        "200":
+          description: Import batch list
+    post:
+      operationId: uploadImportWorkbook
+      summary: Upload a full AX .xlsx export for validation and staging
+      responses:
+        "202":
+          description: Import batch queued
+  /api/v1/imports/{importId}:
+    get:
+      operationId: getImportBatch
+      summary: Get import batch metadata
+      parameters:
+        - name: importId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Import batch metadata
+  /api/v1/imports/{importId}/file:
+    get:
+      operationId: downloadOriginalImportFile
+      summary: Stream original uploaded .xlsx workbook from private S3
+      parameters:
+        - name: importId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Original XLSX stream
+  /api/v1/imports/{importId}/preview:
+    get:
+      operationId: getImportPreview
+      summary: Get diff counts and paginated staging validation errors
+      parameters:
+        - name: importId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Import preview
+  /api/v1/imports/{importId}/recalculate:
+    post:
+      operationId: recalculateImportDiff
+      summary: Recalculate diff counts for a stale or superseded batch
+      parameters:
+        - name: importId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Updated import batch
+  /api/v1/imports/{importId}/apply:
+    post:
+      operationId: applyImportBatch
+      summary: Queue transactional snapshot application
+      parameters:
+        - name: importId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "202":
+          description: Apply queued
+  /api/v1/imports/{importId}/reject:
+    post:
+      operationId: rejectImportBatch
+      summary: Reject a staged import batch with reason
+      parameters:
+        - name: importId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Batch rejected
+  /api/v1/reports/production.xlsx:
+    get:
+      operationId: exportProductionReportXlsx
+      summary: Download filtered production orders as .xlsx
+      responses:
+        "200":
+          description: Generated XLSX workbook
+  /api/v1/admin/users:
+    get:
+      operationId: listAdminUsers
+      summary: List provisioned users (admin only)
+      responses:
+        "200":
+          description: Paginated user list
+    post:
+      operationId: createAdminUser
+      summary: Provision a local or Google-only user (admin only)
+      responses:
+        "201":
+          description: User created
+  /api/v1/admin/users/{userId}:
+    patch:
+      operationId: updateAdminUser
+      summary: Update user role, display name, or active flag (admin only)
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: User updated
+  /api/v1/admin/users/{userId}/reset-password:
+    post:
+      operationId: resetAdminUserPassword
+      summary: Reset local password and revoke active sessions (admin only)
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Password reset
+  /api/v1/admin/audit-logs:
+    get:
+      operationId: listAuditLogs
+      summary: List security and governance audit logs (admin only)
+      responses:
+        "200":
+          description: Paginated audit logs
+  /api/v1/admin/work-center-aliases:
+    get:
+      operationId: listWorkCenterAliases
+      summary: List configured work-center aliases (admin only)
+      responses:
+        "200":
+          description: Alias list
+    put:
+      operationId: replaceWorkCenterAliases
+      summary: Replace configured work-center aliases (admin only)
+      responses:
+        "200":
+          description: Updated alias list
+components:
+  schemas:
+    Role:
+      type: string
+      enum:
+        - admin
+        - production_manager
+        - viewer
+    HealthStatus:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+    LoginRequest:
+      type: object
+      required:
+        - identifier
+        - password
+      properties:
+        identifier:
+          type: string
+          minLength: 1
+          description: Email address or username
+        password:
+          type: string
+          minLength: 1
+    UserPrincipal:
+      type: object
+      required:
+        - id
+        - email
+        - displayName
+        - role
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        username:
+          type:
+            - string
+            - "null"
+        displayName:
+          type: string
+        role:
+          $ref: "#/components/schemas/Role"
+    AuthSessionResponse:
+      type: object
+      required:
+        - user
+      properties:
+        user:
+          $ref: "#/components/schemas/UserPrincipal"
+    AuthMeResponse:
+      type: object
+      required:
+        - user
+      properties:
+        user:
+          $ref: "#/components/schemas/UserPrincipal"
+    AuthProvidersResponse:
+      type: object
+      required:
+        - localEnabled
+        - googleEnabled
+      properties:
+        localEnabled:
+          type: boolean
+        googleEnabled:
+          type: boolean
+    FieldError:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+    ErrorDetail:
+      type: object
+      required:
+        - code
+        - message
+        - fields
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/FieldError"
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorDetail"
