@@ -1,0 +1,3 @@
+# Upstream caddy:2-alpine embeds golang.org/x/net v0.60.0 (golang.org/x/net/html DoS).
+# Our Caddyfile only serves static Vite assets and proxies /api, without HTML parsing.
+CVE-2026-78661
