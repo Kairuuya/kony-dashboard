@@ -76,6 +76,15 @@ if [ ! -f "$EDGE_CADDYFILE" ]; then
 }
 EOF
 fi
+case ",${COMPOSE_PROFILES:-}," in
+  *,local-db,*|*,local-dev,*) compose_cmd up -d postgres ;;
+esac
+case ",${COMPOSE_PROFILES:-}," in
+  *,local-s3,*|*,local-dev,*) compose_cmd up -d s3 ;;
+esac
+case ",${COMPOSE_PROFILES:-}," in
+  *,tunnel,*) compose_cmd up -d cloudflared ;;
+esac
 compose_cmd up -d edge
 
 if [ "$SKIP_PULL" != "true" ]; then

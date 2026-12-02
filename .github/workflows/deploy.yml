@@ -124,7 +124,7 @@ jobs:
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         env:
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH || vars.DEPLOY_PATH || '/opt/kony-dashboard' }}
-          COMPOSE_PROFILES: ${{ vars.DEPLOY_COMPOSE_PROFILE || '' }}
+          COMPOSE_PROFILES: ${{ vars.DEPLOY_COMPOSE_PROFILE || 'local-db,local-s3' }}
           GHCR_OWNER: ${{ github.repository_owner }}
           GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
           IMAGE_TAG: ${{ github.sha }}
