@@ -36,6 +36,14 @@ describe('DashboardPage', () => {
           ),
         )
       }
+      if (url.includes('/api/v1/analytics/module-trend')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({ granularity: 'month', periods: [], series: [] }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        )
+      }
       if (url.includes('/api/v1/imports')) {
         return Promise.resolve(
           new Response(
