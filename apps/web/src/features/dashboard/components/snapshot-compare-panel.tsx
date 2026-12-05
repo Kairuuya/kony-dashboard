@@ -57,9 +57,7 @@ export function SnapshotComparePanel({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5">
-          <p className="text-[11px] font-medium text-slate-500">
-            Orders Delta
-          </p>
+          <p className="text-[11px] font-medium text-slate-500">Orders Delta</p>
           <p
             className={`mt-1 text-lg font-semibold tabular-nums ${deltaToneClass(orderDelta)}`}
           >

@@ -11,36 +11,38 @@ describe('Admin UsersPage', () => {
   })
 
   it('supports creating Google-only pre-provisioned user without password', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
-      const url = typeof input === 'string' ? input : input.toString()
-      if (url.includes('/api/v1/admin/users') && init?.method === 'POST') {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation((input, init) => {
+        const url = typeof input === 'string' ? input : input.toString()
+        if (url.includes('/api/v1/admin/users') && init?.method === 'POST') {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                user: {
+                  id: 'u-2',
+                  email: 'operator@kony.co.id',
+                  username: null,
+                  displayName: 'Operator',
+                  role: 'viewer',
+                  isActive: true,
+                  hasPassword: false,
+                  hasGoogleLinked: false,
+                  createdAt: '2026-11-30T10:00:00Z',
+                  updatedAt: '2026-11-30T10:00:00Z',
+                },
+              }),
+              { status: 201, headers: { 'Content-Type': 'application/json' } },
+            ),
+          )
+        }
         return Promise.resolve(
           new Response(
-            JSON.stringify({
-              user: {
-                id: 'u-2',
-                email: 'operator@kony.co.id',
-                username: null,
-                displayName: 'Operator',
-                role: 'viewer',
-                isActive: true,
-                hasPassword: false,
-                hasGoogleLinked: false,
-                createdAt: '2026-11-30T10:00:00Z',
-                updatedAt: '2026-11-30T10:00:00Z',
-              },
-            }),
-            { status: 201, headers: { 'Content-Type': 'application/json' } },
+            JSON.stringify({ items: [], page: 1, pageSize: 25, totalItems: 0 }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
           ),
         )
-      }
-      return Promise.resolve(
-        new Response(
-          JSON.stringify({ items: [], page: 1, pageSize: 25, totalItems: 0 }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } },
-        ),
-      )
-    })
+      })
 
     const qc = createAppQueryClient()
     render(

@@ -16,12 +16,14 @@ import (
 	"kony-dashboard/apps/api/internal/admin"
 	"kony-dashboard/apps/api/internal/analytics"
 	"kony-dashboard/apps/api/internal/auth"
+	"kony-dashboard/apps/api/internal/formulas"
 	"kony-dashboard/apps/api/internal/imports"
 	"kony-dashboard/apps/api/internal/platform/config"
 	"kony-dashboard/apps/api/internal/platform/database"
 	"kony-dashboard/apps/api/internal/platform/database/sqlcgen"
 	"kony-dashboard/apps/api/internal/platform/httpserver"
 	"kony-dashboard/apps/api/internal/production"
+	"kony-dashboard/apps/api/internal/repacking"
 	"kony-dashboard/apps/api/internal/reports"
 	"kony-dashboard/apps/api/internal/storage"
 )
@@ -97,6 +99,13 @@ func main() {
 	adminSvc := admin.NewService(adminRepo)
 	adminHandler := admin.NewHandler(adminSvc)
 
+	formulaRepo := formulas.NewPgRepository(pool)
+	formulaSvc := formulas.NewService(formulaRepo)
+	formulaHandler := formulas.NewHandler(formulaSvc)
+
+	repackingRepo := repacking.NewPostgresRepository(pool)
+	repackingHandler := repacking.NewHandler(repackingRepo)
+
 	router := httpserver.NewServer(httpserver.Dependencies{
 		ReadinessPinger: database.PoolPinger{Pool: pool},
 		RegisterV1: func(r chi.Router) {
@@ -108,6 +117,8 @@ func main() {
 			analyticsHandler.RegisterRoutes(r)
 			reportHandler.RegisterRoutes(r)
 			adminHandler.RegisterRoutes(r)
+			formulaHandler.RegisterRoutes(r)
+			repackingHandler.RegisterRoutes(r)
 		},
 	})
 

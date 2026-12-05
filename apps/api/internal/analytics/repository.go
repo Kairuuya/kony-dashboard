@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"kony-dashboard/apps/api/internal/analytics/engine"
 	"kony-dashboard/apps/api/internal/production"
 )
 
@@ -25,6 +26,7 @@ type Repository interface {
 	GetOpenOrderAging(ctx context.Context, filters production.ProductionFilters) (OpenOrderAging, error)
 	GetWorkCenterModuleMatrix(ctx context.Context, filters production.ProductionFilters, limit int) (WorkCenterModuleMatrix, error)
 	GetModuleTrend(ctx context.Context, filters production.ProductionFilters, granularity Granularity) (ModuleTrend, error)
+	GetAxDashboard(ctx context.Context, snapshotID *uuid.UUID, startDate, endDate string) (engine.DashboardPeriodMetrics, error)
 }
 
 type PostgresRepository struct {

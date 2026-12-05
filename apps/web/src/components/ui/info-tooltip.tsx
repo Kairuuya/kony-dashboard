@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
 import { Info } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 
 interface InfoTooltipProps {
   text: string
@@ -44,25 +44,18 @@ export function InfoTooltip({
       ref={containerRef}
       className="group relative inline-flex items-center align-middle"
     >
-      <span
-        tabIndex={0}
+      <button
+        type="button"
         aria-label={label}
         aria-expanded={open}
         onClick={(e) => {
           e.stopPropagation()
           setOpen((v) => !v)
         }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            e.stopPropagation()
-            setOpen((v) => !v)
-          }
-        }}
         className="inline-flex h-4 w-4 cursor-help items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:text-blue-600"
       >
         <Info className="h-3.5 w-3.5" />
-      </span>
+      </button>
       <span
         role="tooltip"
         className={[

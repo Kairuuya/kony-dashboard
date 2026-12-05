@@ -1,4 +1,3 @@
-import { useState, type FormEvent } from 'react'
 import {
   keepPreviousData,
   useMutation,
@@ -6,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { KeyRound } from 'lucide-react'
+import { type FormEvent, useState } from 'react'
 import { ConfirmModal } from '../../components/ui/confirm-modal'
 import { Modal } from '../../components/ui/modal'
 import { PaginationBar } from '../../components/ui/pagination-bar'
@@ -66,7 +66,10 @@ export function UsersPage() {
       setUsername('')
       setDisplayName('')
       setInitialPassword('')
-      toast.success('User provisioned', `${created.displayName} (${created.email})`)
+      toast.success(
+        'User provisioned',
+        `${created.displayName} (${created.email})`,
+      )
       void queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
       void queryClient.invalidateQueries({ queryKey: ['admin', 'audit-logs'] })
     },
@@ -91,15 +94,12 @@ export function UsersPage() {
         page,
       ])
       if (previous) {
-        queryClient.setQueryData<AdminUserPage>(
-          ['admin', 'users', page],
-          {
-            ...previous,
-            items: previous.items.map((u) =>
-              u.id === id ? { ...u, ...patch } : u,
-            ),
-          },
-        )
+        queryClient.setQueryData<AdminUserPage>(['admin', 'users', page], {
+          ...previous,
+          items: previous.items.map((u) =>
+            u.id === id ? { ...u, ...patch } : u,
+          ),
+        })
       }
       return { previous }
     },

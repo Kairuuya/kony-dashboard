@@ -6,11 +6,27 @@ interface ImportDiffSummaryProps {
 
 export function ImportDiffSummary({ batch }: ImportDiffSummaryProps) {
   const metrics = [
-    { label: 'Total Source Rows', value: batch.totalRows, tone: 'text-slate-900' },
+    {
+      label: 'Total Source Rows',
+      value: batch.totalRows,
+      tone: 'text-slate-900',
+    },
     { label: 'New Orders', value: batch.newRows, tone: 'text-emerald-700' },
-    { label: 'Updated Orders', value: batch.updatedRows, tone: 'text-amber-700' },
-    { label: 'Unchanged Orders', value: batch.unchangedRows, tone: 'text-slate-600' },
-    { label: 'Missing From Export', value: batch.missingRows, tone: 'text-orange-700' },
+    {
+      label: 'Updated Orders',
+      value: batch.updatedRows,
+      tone: 'text-amber-700',
+    },
+    {
+      label: 'Unchanged Orders',
+      value: batch.unchangedRows,
+      tone: 'text-slate-600',
+    },
+    {
+      label: 'Missing From Export',
+      value: batch.missingRows,
+      tone: 'text-orange-700',
+    },
     {
       label: 'Invalid Rows',
       value: batch.invalidRows,

@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { FileSpreadsheet } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PaginationBar } from '../../components/ui/pagination-bar'
 import {
@@ -113,7 +113,10 @@ export function ImportHistoryPage() {
                   style: 'bg-slate-100 text-slate-800',
                 }
                 return (
-                  <tr key={batch.id} className="transition-colors hover:bg-slate-50/80">
+                  <tr
+                    key={batch.id}
+                    className="transition-colors hover:bg-slate-50/80"
+                  >
                     <td className="px-4 py-2.5 font-medium text-slate-900">
                       {batch.originalFilename}
                     </td>

@@ -133,7 +133,8 @@ describe('ImportPreviewPage', () => {
           rowNumber: 2,
           field: 'Work center',
           code: 'work_center_case_variant',
-          message: 'Case-only variants in Work center: "KONY" (8 rows), "kony" (2 rows)',
+          message:
+            'Case-only variants in Work center: "KONY" (8 rows), "kony" (2 rows)',
           severity: 'warning',
           variants: [
             { value: 'KONY', count: 8 },
@@ -149,44 +150,46 @@ describe('ImportPreviewPage', () => {
       appliedAt: null,
     }
 
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
-      const url = typeof input === 'string' ? input : input.toString()
-      if (url.includes('/resolve-case-variant') && init?.method === 'POST') {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation((input, init) => {
+        const url = typeof input === 'string' ? input : input.toString()
+        if (url.includes('/resolve-case-variant') && init?.method === 'POST') {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                batch: {
+                  ...mockBatch,
+                  warnings: [
+                    { ...mockBatch.warnings[0], resolution: 'merged:KONY' },
+                  ],
+                },
+              }),
+              { status: 200, headers: { 'Content-Type': 'application/json' } },
+            ),
+          )
+        }
+        if (url.includes('/preview')) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({
+                batch: mockBatch,
+                errorsPage: [],
+                errorsTotal: 0,
+                page: 1,
+                pageSize: 25,
+              }),
+              { status: 200, headers: { 'Content-Type': 'application/json' } },
+            ),
+          )
+        }
         return Promise.resolve(
-          new Response(
-            JSON.stringify({
-              batch: {
-                ...mockBatch,
-                warnings: [
-                  { ...mockBatch.warnings[0], resolution: 'merged:KONY' },
-                ],
-              },
-            }),
-            { status: 200, headers: { 'Content-Type': 'application/json' } },
-          ),
+          new Response(JSON.stringify({ batch: mockBatch }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
         )
-      }
-      if (url.includes('/preview')) {
-        return Promise.resolve(
-          new Response(
-            JSON.stringify({
-              batch: mockBatch,
-              errorsPage: [],
-              errorsTotal: 0,
-              page: 1,
-              pageSize: 25,
-            }),
-            { status: 200, headers: { 'Content-Type': 'application/json' } },
-          ),
-        )
-      }
-      return Promise.resolve(
-        new Response(JSON.stringify({ batch: mockBatch }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        }),
-      )
-    })
+      })
 
     render(
       <QueryClientProvider client={qc}>

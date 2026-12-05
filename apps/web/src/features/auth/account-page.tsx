@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, KeyRound, ShieldCheck } from 'lucide-react'
+import { type FormEvent, useState } from 'react'
 import { PasswordInput } from '../../components/ui/password-input'
 import { useToast } from '../../components/ui/toast'
 import { changeOwnPassword } from './api'

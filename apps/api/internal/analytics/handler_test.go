@@ -8,6 +8,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
+	"kony-dashboard/apps/api/internal/analytics/engine"
 	"kony-dashboard/apps/api/internal/auth"
 	"kony-dashboard/apps/api/internal/platform/httpserver"
 	"kony-dashboard/apps/api/internal/production"
@@ -50,6 +51,9 @@ func (fakeAnalyticsRepo) GetWorkCenterModuleMatrix(_ context.Context, _ producti
 }
 func (fakeAnalyticsRepo) GetModuleTrend(_ context.Context, _ production.ProductionFilters, g Granularity) (ModuleTrend, error) {
 	return ModuleTrend{Granularity: g, Periods: []string{"2026-05"}, Series: []ModuleTrendSeries{{ModuleID: "KONY", Data: []string{"100.000"}}}}, nil
+}
+func (fakeAnalyticsRepo) GetAxDashboard(_ context.Context, _ *uuid.UUID, startDate, endDate string) (engine.DashboardPeriodMetrics, error) {
+	return engine.DashboardPeriodMetrics{PeriodStatus: engine.PeriodValid, StartDate: startDate, EndDate: endDate}, nil
 }
 
 func TestAnalyticsHandler_AuthAndGranularity(t *testing.T) {

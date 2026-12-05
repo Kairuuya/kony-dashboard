@@ -27,25 +27,23 @@ export function WorkCentersPage() {
       <div>
         <h1 className="text-lg font-semibold text-slate-900">Work Centers</h1>
         <p className="mt-1 text-xs text-slate-500">
-          Case-preserving work-center groupings from the active snapshot. Quantity (unit not supplied).
+          Case-preserving work-center groupings from the active snapshot.
+          Quantity (unit not supplied).
         </p>
       </div>
 
       {collisions.length > 0 && (
         <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
           <p className="font-semibold">
-            Data-quality notice: {collisions.length} case-only work-center pair(s)
-            detected
+            Data-quality notice: {collisions.length} case-only work-center
+            pair(s) detected
           </p>
           <p className="mt-1">
             Labels are kept separate until canonical aliases are configured in{' '}
             <Link to="/admin/settings" className="underline">
               Admin Settings
             </Link>
-            :{' '}
-            {collisions
-              .map(([, keys]) => keys.join(' / '))
-              .join(', ')}
+            : {collisions.map(([, keys]) => keys.join(' / ')).join(', ')}
           </p>
         </div>
       )}

@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, type ReactNode, Suspense } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { PageSkeleton } from '../components/ui/query-states'
 import { ProtectedRoute } from '../features/auth/protected-route'
@@ -49,6 +49,11 @@ const DashboardPage = lazy(() =>
     default: m.DashboardPage,
   })),
 )
+const FormulasPage = lazy(() =>
+  import('../features/formulas/formulas-page').then((m) => ({
+    default: m.FormulasPage,
+  })),
+)
 const ImportHistoryPage = lazy(() =>
   import('../features/imports/import-history-page').then((m) => ({
     default: m.ImportHistoryPage,
@@ -89,6 +94,26 @@ const WorkCentersPage = lazy(() =>
     default: m.WorkCentersPage,
   })),
 )
+const RepackingDashboardPage = lazy(() =>
+  import('../features/repacking/repacking-dashboard-page').then((m) => ({
+    default: m.RepackingDashboardPage,
+  })),
+)
+const RepackingOrdersPage = lazy(() =>
+  import('../features/repacking/repacking-orders-page').then((m) => ({
+    default: m.RepackingOrdersPage,
+  })),
+)
+const RepackingMastersPage = lazy(() =>
+  import('../features/repacking/repacking-masters-page').then((m) => ({
+    default: m.RepackingMastersPage,
+  })),
+)
+const RepackingImportPage = lazy(() =>
+  import('../features/repacking/repacking-import-page').then((m) => ({
+    default: m.RepackingImportPage,
+  })),
+)
 
 function withSuspense(node: ReactNode) {
   return <Suspense fallback={<PageSkeleton />}>{node}</Suspense>
@@ -113,12 +138,52 @@ const routes = [
     children: [
       { index: true, element: withSuspense(<DashboardPage />) },
       { path: 'orders', element: withSuspense(<OrdersPage />) },
-      { path: 'orders/:productionCode', element: withSuspense(<OrderDetailPage />) },
+      {
+        path: 'orders/:productionCode',
+        element: withSuspense(<OrderDetailPage />),
+      },
       { path: 'analytics', element: withSuspense(<AnalyticsPage />) },
       { path: 'work-centers', element: withSuspense(<WorkCentersPage />) },
       { path: 'items', element: withSuspense(<ItemsPage />) },
       { path: 'batches', element: withSuspense(<BatchesPage />) },
       { path: 'reports', element: withSuspense(<ReportsPage />) },
+      { path: 'repacking', element: withSuspense(<RepackingDashboardPage />) },
+      {
+        path: 'repacking/orders',
+        element: withSuspense(<RepackingOrdersPage />),
+      },
+      {
+        path: 'repacking/employees',
+        element: (
+          <ProtectedRoute allowedRoles={['admin', 'production_manager']}>
+            {withSuspense(<RepackingMastersPage mode="employees" />)}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'repacking/work-centers',
+        element: (
+          <ProtectedRoute allowedRoles={['admin', 'production_manager']}>
+            {withSuspense(<RepackingMastersPage mode="work-centers" />)}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'repacking/cycle-times',
+        element: (
+          <ProtectedRoute allowedRoles={['admin', 'production_manager']}>
+            {withSuspense(<RepackingMastersPage mode="cycle-times" />)}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'repacking/import',
+        element: (
+          <ProtectedRoute allowedRoles={['admin', 'production_manager']}>
+            {withSuspense(<RepackingImportPage />)}
+          </ProtectedRoute>
+        ),
+      },
       { path: 'account', element: withSuspense(<AccountPage />) },
       {
         path: 'imports',
@@ -133,6 +198,14 @@ const routes = [
         element: (
           <ProtectedRoute allowedRoles={['admin', 'production_manager']}>
             {withSuspense(<ImportPage />)}
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'formulas',
+        element: (
+          <ProtectedRoute allowedRoles={['admin', 'production_manager']}>
+            {withSuspense(<FormulasPage />)}
           </ProtectedRoute>
         ),
       },

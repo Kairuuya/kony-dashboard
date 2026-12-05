@@ -34,7 +34,28 @@ func (h *Handler) RegisterRoutes(r chi.Router) {
 		authed.Get("/analytics/open-order-aging", h.OpenOrderAging)
 		authed.Get("/analytics/work-center-module-matrix", h.WorkCenterModuleMatrix)
 		authed.Get("/analytics/module-trend", h.ModuleTrend)
+		authed.Get("/analytics/ax-dashboard", h.AxDashboard)
 	})
+}
+
+func (h *Handler) AxDashboard(w http.ResponseWriter, r *http.Request) {
+	startDate := r.URL.Query().Get("startDate")
+	endDate := r.URL.Query().Get("endDate")
+	var snapPtr *uuid.UUID
+	if rawSnap := r.URL.Query().Get("snapshotId"); rawSnap != "" {
+		parsed, err := uuid.Parse(rawSnap)
+		if err != nil {
+			httpserver.WriteError(w, http.StatusBadRequest, "invalid_snapshot_id", "snapshotId must be a valid UUID", nil)
+			return
+		}
+		snapPtr = &parsed
+	}
+	res, err := h.repo.GetAxDashboard(r.Context(), snapPtr, startDate, endDate)
+	if err != nil {
+		httpserver.WriteError(w, http.StatusInternalServerError, "internal_error", "failed to compute ax dashboard", nil)
+		return
+	}
+	httpserver.WriteJSON(w, http.StatusOK, res)
 }
 
 func (h *Handler) Summary(w http.ResponseWriter, r *http.Request) {

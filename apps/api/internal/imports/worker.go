@@ -95,13 +95,19 @@ func (w *Worker) processValidation(ctx context.Context, batch ImportBatch) error
 	}
 	defer func() { _ = rc.Close() }()
 
-	parsed, err := ParseWorkbook(ctx, rc)
+	parsedMulti, err := ParseMultiSheetWorkbook(ctx, rc)
 	if err != nil {
 		return w.recordParseFailure(ctx, batch, "workbook_parse_failed", err.Error())
 	}
 
-	normalized, report := ValidateRows(parsed.ExtraHeaders, parsed.Rows)
-	return w.repo.StageBatchValidation(ctx, batch.ID, parsed.Rows, normalized, report)
+	if saver, ok := w.repo.(MultiSheetSaver); ok {
+		if err := saver.SaveMultiSheetData(ctx, batch.ID, parsedMulti); err != nil {
+			return w.recordParseFailure(ctx, batch, "multisheet_save_failed", err.Error())
+		}
+	}
+
+	normalized, report := ValidateRows(parsedMulti.Primary.ExtraHeaders, parsedMulti.Primary.Rows)
+	return w.repo.StageBatchValidation(ctx, batch.ID, parsedMulti.Primary.Rows, normalized, report)
 }
 
 func (w *Worker) recordParseFailure(ctx context.Context, batch ImportBatch, code, message string) error {

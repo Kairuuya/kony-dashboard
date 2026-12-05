@@ -46,6 +46,11 @@ func NewS3Store(ctx context.Context, cfg config.StorageConfig) (*S3Store, error)
 		}
 	})
 
+	// Ensure bucket exists on fresh local S3 volumes.
+	if _, headErr := client.HeadBucket(ctx, &s3.HeadBucketInput{Bucket: aws.String(cfg.Bucket)}); headErr != nil {
+		_, _ = client.CreateBucket(ctx, &s3.CreateBucketInput{Bucket: aws.String(cfg.Bucket)})
+	}
+
 	return &S3Store{
 		client: client,
 		bucket: cfg.Bucket,

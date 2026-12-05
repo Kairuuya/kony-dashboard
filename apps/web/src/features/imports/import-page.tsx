@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useToast } from '../../components/ui/toast'
 import { trackUxEvent } from '../../lib/telemetry'
@@ -19,7 +19,10 @@ export function ImportPage() {
       uploadWorkbook(file, (pct) => setUploadPercent(pct)),
     onSuccess: (batch) => {
       trackUxEvent('import.upload_completed', { batchId: batch.id })
-      toast.success('Workbook uploaded', `${batch.originalFilename} queued for validation.`)
+      toast.success(
+        'Workbook uploaded',
+        `${batch.originalFilename} queued for validation.`,
+      )
       void queryClient.invalidateQueries({ queryKey: ['imports'] })
       navigate(`/imports/${batch.id}`)
     },
@@ -53,12 +56,20 @@ export function ImportPage() {
             preview before updating the active production snapshot.
           </p>
         </div>
-        <Link
-          to="/imports"
-          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
-        >
-          Import History
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/repacking/import"
+            className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-700 transition hover:bg-blue-100"
+          >
+            Import Repacking (.xlsx / .xlsm)
+          </Link>
+          <Link
+            to="/imports"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+          >
+            Import History
+          </Link>
+        </div>
       </div>
 
       <div className="rounded-lg border border-slate-200 bg-white p-6">

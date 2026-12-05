@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react'
 import {
   keepPreviousData,
   useMutation,
@@ -6,6 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 import { CheckCircle2, Download, ExternalLink, RefreshCw } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ConfirmModal } from '../../components/ui/confirm-modal'
 import { Modal } from '../../components/ui/modal'
@@ -23,7 +23,12 @@ import {
 import { ImportDiffSummary } from './components/import-diff-summary'
 import { ImportWarningsPanel } from './components/import-warnings-panel'
 
-const POLLING_STATES = new Set(['uploaded', 'queued', 'validating', 'apply_queued'])
+const POLLING_STATES = new Set([
+  'uploaded',
+  'queued',
+  'validating',
+  'apply_queued',
+])
 
 export function ImportPreviewPage() {
   const { importId = '' } = useParams<{ importId: string }>()
@@ -64,7 +69,8 @@ export function ImportPreviewPage() {
   }, [batch?.state, queryClient])
 
   const previewReady =
-    batch !== undefined && !['uploaded', 'queued', 'validating'].includes(batch.state)
+    batch !== undefined &&
+    !['uploaded', 'queued', 'validating'].includes(batch.state)
 
   const previewQuery = useQuery({
     queryKey: ['imports', importId, 'preview', page],
@@ -79,7 +85,10 @@ export function ImportPreviewPage() {
       setActionError(null)
       setConfirmApplyOpen(false)
       trackUxEvent('import.apply_completed', { batchId: importId })
-      toast.success('Snapshot apply queued', 'Dashboard metrics will refresh automatically.')
+      toast.success(
+        'Snapshot apply queued',
+        'Dashboard metrics will refresh automatically.',
+      )
       void queryClient.invalidateQueries({ queryKey: ['imports'] })
       void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
     },
@@ -129,7 +138,8 @@ export function ImportPreviewPage() {
     )
   }
 
-  const canManage = user?.role === 'admin' || user?.role === 'production_manager'
+  const canManage =
+    user?.role === 'admin' || user?.role === 'production_manager'
   const canApply =
     canManage &&
     batch.state === 'ready_for_review' &&
@@ -165,7 +175,8 @@ export function ImportPreviewPage() {
               <span>Download Original (.xlsx)</span>
             </a>
           )}
-          {(batch.state === 'ready_for_review' || batch.state === 'applied') && (
+          {(batch.state === 'ready_for_review' ||
+            batch.state === 'applied') && (
             <Link
               to={`/?snapshotId=${batch.id}`}
               className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50"
@@ -202,7 +213,8 @@ export function ImportPreviewPage() {
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
             <span className="font-medium">
-              Snapshot applied! Production metrics and orders now reflect this workbook.
+              Snapshot applied! Production metrics and orders now reflect this
+              workbook.
             </span>
           </div>
           <Link
@@ -232,7 +244,9 @@ export function ImportPreviewPage() {
                 className={`h-3.5 w-3.5 ${recalcMutation.isPending ? 'animate-spin' : ''}`}
               />
               <span>
-                {recalcMutation.isPending ? 'Recalculating...' : 'Recalculate Diff'}
+                {recalcMutation.isPending
+                  ? 'Recalculating...'
+                  : 'Recalculate Diff'}
               </span>
             </button>
           )}

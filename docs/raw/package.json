@@ -1,0 +1,11 @@
+{
+  "name": "kony-raw-import",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "import": "node raw.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  }
+}

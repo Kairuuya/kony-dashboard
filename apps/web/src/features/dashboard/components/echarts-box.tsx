@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
 import * as echarts from 'echarts'
+import { useEffect, useRef } from 'react'
 
 interface EChartsBoxProps {
   option: echarts.EChartsCoreOption
@@ -72,7 +72,7 @@ export function EChartsBox({
       ref={containerRef}
       style={{ height }}
       className={[
-        'w-full',
+        'w-full min-w-0 overflow-hidden',
         onDataClick || onChartClick ? 'cursor-pointer' : '',
       ].join(' ')}
     />

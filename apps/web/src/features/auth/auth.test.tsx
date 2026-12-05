@@ -182,4 +182,57 @@ describe('Auth UI and RBAC navigation', () => {
       )
     })
   })
+
+  it('toggles password visibility, validates inline, and switches interactive preview tabs', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+      const url = typeof input === 'string' ? input : input.toString()
+      if (url.includes('/api/v1/auth/me')) {
+        return Promise.resolve(new Response(null, { status: 401 }))
+      }
+      if (url.includes('/api/v1/auth/providers')) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({ localEnabled: true, googleEnabled: false }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          ),
+        )
+      }
+      if (url.includes('/health/ready')) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ status: 'ok' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        )
+      }
+      return Promise.resolve(new Response(null, { status: 404 }))
+    })
+
+    renderWithQuery(<LoginPage />, '/login')
+
+    const passwordInput = screen.getByLabelText(/^Password$/i)
+    expect(passwordInput).toHaveAttribute('type', 'password')
+
+    const toggleBtn = screen.getByRole('button', { name: /show secret/i })
+    expect(toggleBtn).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(toggleBtn)
+
+    expect(passwordInput).toHaveAttribute('type', 'text')
+    expect(
+      screen.getByRole('button', { name: /hide secret/i }),
+    ).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(screen.getByRole('button', { name: /^Sign in$/i }))
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      /Please enter your username or email and password/i,
+    )
+    expect(
+      screen.getByText(/Enter your company username or email/i),
+    ).toBeInTheDocument()
+
+    const assemblyTab = screen.getByRole('tab', { name: 'Assembly' })
+    fireEvent.click(assemblyTab)
+    expect(assemblyTab).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByText('91.5% on-target')).toBeInTheDocument()
+  })
 })

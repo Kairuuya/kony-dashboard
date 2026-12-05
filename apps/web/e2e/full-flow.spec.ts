@@ -37,7 +37,9 @@ test('full authenticated production monitoring workflow', async ({ page }) => {
   await expect(page.getByText(/ready_for_review/i)).toBeVisible({
     timeout: 30_000,
   })
-  await expect(page.getByText('16,377').or(page.getByText('16.377')).first()).toBeVisible()
+  await expect(
+    page.getByText('16,377').or(page.getByText('16.377')).first(),
+  ).toBeVisible()
 
   await page.getByRole('checkbox').check()
   await page.getByRole('button', { name: /apply snapshot/i }).click()
@@ -59,7 +61,9 @@ test('full authenticated production monitoring workflow', async ({ page }) => {
   ).toBeVisible()
 
   // Toggle Open / Active Orders Only lens
-  await page.getByRole('button', { name: /open \/ active orders only/i }).click()
+  await page
+    .getByRole('button', { name: /open \/ active orders only/i })
+    .click()
   await expect(page).toHaveURL(/activeOnly=true/)
 
   // 5. Production Orders list + Order Detail + Change History

@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   BarChart3,
+  Calculator,
   ClipboardList,
   Factory,
   FileSpreadsheet,
@@ -8,9 +9,12 @@ import {
   Layers,
   LayoutDashboard,
   Package,
+  PackageCheck,
   ScrollText,
   Sliders,
+  Timer,
   Upload,
+  UserCheck,
   Users,
 } from 'lucide-react'
 import type { UserRole } from '../../features/auth/types'
@@ -20,6 +24,7 @@ export interface NavigationItem {
   to: string
   icon: LucideIcon
   roles: readonly UserRole[]
+  children?: readonly NavigationItem[]
 }
 
 export interface NavigationSection {
@@ -66,6 +71,50 @@ export const NAVIGATION_SECTIONS: readonly NavigationSection[] = [
         icon: Layers,
         roles: ALL_ROLES,
       },
+      {
+        label: 'Repacking',
+        to: '/repacking',
+        icon: PackageCheck,
+        roles: ALL_ROLES,
+        children: [
+          {
+            label: 'Dashboard',
+            to: '/repacking',
+            icon: LayoutDashboard,
+            roles: ALL_ROLES,
+          },
+          {
+            label: 'Repacking Orders',
+            to: '/repacking/orders',
+            icon: ClipboardList,
+            roles: ALL_ROLES,
+          },
+          {
+            label: 'Employee',
+            to: '/repacking/employees',
+            icon: UserCheck,
+            roles: IMPORT_ROLES,
+          },
+          {
+            label: 'Work Center',
+            to: '/repacking/work-centers',
+            icon: Factory,
+            roles: IMPORT_ROLES,
+          },
+          {
+            label: 'Cycle Time',
+            to: '/repacking/cycle-times',
+            icon: Timer,
+            roles: IMPORT_ROLES,
+          },
+          {
+            label: 'Import File',
+            to: '/repacking/import',
+            icon: Upload,
+            roles: IMPORT_ROLES,
+          },
+        ],
+      },
     ],
   },
   {
@@ -87,6 +136,12 @@ export const NAVIGATION_SECTIONS: readonly NavigationSection[] = [
         label: 'Import New File',
         to: '/imports/new',
         icon: Upload,
+        roles: IMPORT_ROLES,
+      },
+      {
+        label: 'Edit Rumus',
+        to: '/formulas',
+        icon: Calculator,
         roles: IMPORT_ROLES,
       },
     ],

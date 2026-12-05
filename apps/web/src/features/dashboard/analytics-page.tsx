@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import {
   EmptyState,
   ErrorBanner,
@@ -130,7 +130,9 @@ export function AnalyticsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {topItemsQuery.isLoading && <TableSkeleton rows={6} colSpan={4} />}
+                {topItemsQuery.isLoading && (
+                  <TableSkeleton rows={6} colSpan={4} />
+                )}
                 {!topItemsQuery.isLoading &&
                   !topItemsQuery.isError &&
                   topItems.length === 0 && (
@@ -329,7 +331,9 @@ export function AnalyticsPage() {
             option={{
               tooltip: {
                 position: 'top',
-                formatter: (params: { data?: [number, number, number, number] }) => {
+                formatter: (params: {
+                  data?: [number, number, number, number]
+                }) => {
                   const d = params.data
                   if (!d) return ''
                   const mod = matrix.modules[d[0]] ?? ''
@@ -376,7 +380,9 @@ export function AnalyticsPage() {
                   label: {
                     show: true,
                     fontSize: 10,
-                    formatter: (params: { data?: [number, number, number, number] }) =>
+                    formatter: (params: {
+                      data?: [number, number, number, number]
+                    }) =>
                       params.data && params.data[2] > 0
                         ? params.data[2].toLocaleString()
                         : '',

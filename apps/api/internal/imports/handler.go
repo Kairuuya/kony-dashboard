@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -263,6 +264,7 @@ func (h *Handler) handleError(w http.ResponseWriter, err error) {
 	case errors.Is(err, ErrInvalidBatchState), errors.Is(err, ErrHasInvalidRows), errors.Is(err, ErrConfirmationRequire), errors.Is(err, ErrStaleSourceExport):
 		httpserver.WriteError(w, http.StatusConflict, "invalid_state", err.Error(), nil)
 	default:
+		slog.Error("import operation failed", "error", err)
 		httpserver.WriteError(w, http.StatusInternalServerError, "internal_error", "import operation failed", nil)
 	}
 }

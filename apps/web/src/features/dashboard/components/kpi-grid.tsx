@@ -1,10 +1,4 @@
-import {
-  Activity,
-  Boxes,
-  ClipboardList,
-  Factory,
-  Package,
-} from 'lucide-react'
+import { Activity, Boxes, ClipboardList, Factory, Package } from 'lucide-react'
 import { InfoTooltip } from '../../../components/ui/info-tooltip'
 import type { CategoryValue, DashboardSummary } from '../../production/types'
 
@@ -186,9 +180,7 @@ export function KpiGrid({
         <p className="mt-2.5 text-2xl font-semibold tracking-tight tabular-nums text-slate-900">
           {summary.distinctItemCount.toLocaleString()}
         </p>
-        <p className="mt-1 text-[11px] text-slate-400">
-          Unique item numbers
-        </p>
+        <p className="mt-1 text-[11px] text-slate-400">Unique item numbers</p>
       </div>
 
       <div className="rounded-xl border border-slate-200/90 bg-white p-4.5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
@@ -214,9 +206,7 @@ export function KpiGrid({
             {summary.casefoldVariantGroups} case-only variant pair(s)
           </p>
         ) : (
-          <p className="mt-1 text-[11px] text-slate-400">
-            Active work centers
-          </p>
+          <p className="mt-1 text-[11px] text-slate-400">Active work centers</p>
         )}
       </div>
     </div>

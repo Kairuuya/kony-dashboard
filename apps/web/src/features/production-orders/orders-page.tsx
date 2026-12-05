@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
   createColumnHelper,
@@ -7,6 +6,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
+import { useMemo } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { InfoTooltip } from '../../components/ui/info-tooltip'
 import { ErrorBanner, TableSkeleton } from '../../components/ui/query-states'
@@ -281,14 +281,17 @@ export function OrdersPage() {
                 {hg.headers.map((header, colIdx) => {
                   const backendKey = SORTABLE_COLUMN_MAP[header.column.id]
                   const isSorted = Boolean(backendKey && sortBy === backendKey)
-                  const ariaSort: 'ascending' | 'descending' | 'none' | undefined =
-                    backendKey
-                      ? isSorted
-                        ? sortDir === 'ASC'
-                          ? 'ascending'
-                          : 'descending'
-                        : 'none'
-                      : undefined
+                  const ariaSort:
+                    | 'ascending'
+                    | 'descending'
+                    | 'none'
+                    | undefined = backendKey
+                    ? isSorted
+                      ? sortDir === 'ASC'
+                        ? 'ascending'
+                        : 'descending'
+                      : 'none'
+                    : undefined
 
                   return (
                     <th

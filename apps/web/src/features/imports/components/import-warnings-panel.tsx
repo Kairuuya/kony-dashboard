@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, CheckCircle2 } from 'lucide-react'
+import { useState } from 'react'
 import { ConfirmModal } from '../../../components/ui/confirm-modal'
 import { useToast } from '../../../components/ui/toast'
 import { resolveCaseVariant } from '../api'
@@ -33,7 +33,10 @@ export function ImportWarningsPanel({
       resolveCaseVariant(importId, payload),
     onMutate: async (payload) => {
       await queryClient.cancelQueries({ queryKey: ['imports', importId] })
-      const previous = queryClient.getQueryData<ImportBatch>(['imports', importId])
+      const previous = queryClient.getQueryData<ImportBatch>([
+        'imports',
+        importId,
+      ])
       if (previous) {
         const nextResolution =
           payload.action === 'keep_separate'
@@ -42,7 +45,9 @@ export function ImportWarningsPanel({
         queryClient.setQueryData<ImportBatch>(['imports', importId], {
           ...previous,
           warnings: previous.warnings.map((w) =>
-            w.field === payload.field ? { ...w, resolution: nextResolution } : w,
+            w.field === payload.field
+              ? { ...w, resolution: nextResolution }
+              : w,
           ),
         })
       }

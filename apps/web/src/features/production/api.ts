@@ -207,9 +207,7 @@ export function fetchProductionOrderHistory(
 
 export function fetchWorkCenters(filters: ProductionFilterState) {
   const qs = buildFilterSearchParams(filters).toString()
-  return fetchJson<{ data: WorkCenterSummary[] }>(
-    `/api/v1/work-centers?${qs}`,
-  )
+  return fetchJson<{ data: WorkCenterSummary[] }>(`/api/v1/work-centers?${qs}`)
 }
 
 export function fetchItems(

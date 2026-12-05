@@ -95,7 +95,8 @@ export function OrderDetailPage() {
           Order Change History
         </h2>
         <p className="mt-0.5 text-xs text-slate-500">
-          Append-only record of snapshot insertions, updates, and missing-from-export transitions.
+          Append-only record of snapshot insertions, updates, and
+          missing-from-export transitions.
         </p>
         <div className="mt-3 space-y-2">
           {historyQuery.data?.data.length === 0 && (

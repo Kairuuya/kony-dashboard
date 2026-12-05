@@ -109,7 +109,9 @@ export async function changeOwnPassword(payload: {
 
 export function getGoogleLoginUrl(redirectTo: string): string {
   const safeTarget =
-    redirectTo.startsWith('/') && !redirectTo.startsWith('//') ? redirectTo : '/'
+    redirectTo.startsWith('/') && !redirectTo.startsWith('//')
+      ? redirectTo
+      : '/'
   return `/api/v1/auth/google/start?redirectTo=${encodeURIComponent(safeTarget)}`
 }
 

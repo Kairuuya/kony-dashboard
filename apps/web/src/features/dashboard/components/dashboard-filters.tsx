@@ -1,11 +1,6 @@
-import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import {
-  ChevronDown,
-  RotateCcw,
-  SlidersHorizontal,
-  X,
-} from 'lucide-react'
+import { ChevronDown, RotateCcw, SlidersHorizontal, X } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import {
   AutocompleteInput,
   type AutocompleteOption,
@@ -63,7 +58,11 @@ export function DashboardFilters({
   const itemNameSuggestQuery = useQuery({
     queryKey: ['suggest', 'itemName', filters.snapshotId, debouncedItemName],
     queryFn: () =>
-      fetchItems({ ...filters, itemName: debouncedItemName, itemNumber: '' }, 1, 8),
+      fetchItems(
+        { ...filters, itemName: debouncedItemName, itemNumber: '' },
+        1,
+        8,
+      ),
     enabled: debouncedItemName.length >= 2,
     staleTime: 15_000,
   })
@@ -71,13 +70,22 @@ export function DashboardFilters({
   const itemNumSuggestQuery = useQuery({
     queryKey: ['suggest', 'itemNumber', filters.snapshotId, debouncedItemNum],
     queryFn: () =>
-      fetchItems({ ...filters, itemNumber: debouncedItemNum, itemName: '' }, 1, 8),
+      fetchItems(
+        { ...filters, itemNumber: debouncedItemNum, itemName: '' },
+        1,
+        8,
+      ),
     enabled: debouncedItemNum.length >= 2,
     staleTime: 15_000,
   })
 
   const wcSuggestQuery = useQuery({
-    queryKey: ['suggest', 'workCenters', filters.snapshotId, filters.snapshotScope],
+    queryKey: [
+      'suggest',
+      'workCenters',
+      filters.snapshotId,
+      filters.snapshotScope,
+    ],
     queryFn: () =>
       fetchWorkCenterDistribution({ ...filters, workCenter: '' }, 100),
     enabled: showAdvanced,

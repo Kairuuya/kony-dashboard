@@ -1,6 +1,6 @@
+import { ArrowRight, Search } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowRight, Search } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import type { UserRole } from '../features/auth/types'
 import { trackUxEvent } from '../lib/telemetry'

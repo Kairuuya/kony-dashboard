@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
 import { useIsFetching } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { CommandPalette } from '../components/command-palette'
 import { AppHeader } from '../components/header/app-header'
@@ -29,7 +29,7 @@ export function AppShell() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#F6F7F9] text-slate-900">
+    <div className="flex min-h-screen overflow-x-clip bg-[#F6F7F9] text-slate-900">
       {isFetching > 0 && (
         <div
           aria-hidden="true"
@@ -49,7 +49,7 @@ export function AppShell() {
           onOpenMobileMenu={() => setMobileOpen(true)}
           onOpenCommandPalette={() => setPaletteOpen(true)}
         />
-        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6 lg:p-7">
+        <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 p-4 sm:p-6 lg:p-7">
           <div key={pathname} className="animate-page-enter">
             <Outlet />
           </div>

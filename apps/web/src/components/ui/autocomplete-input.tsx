@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 export interface AutocompleteOption {
   value: string

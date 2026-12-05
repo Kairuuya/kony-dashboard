@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   AutocompleteInput,
@@ -79,7 +79,8 @@ export function ItemsPage() {
             Products & Items
           </h1>
           <p className="mt-0.5 text-xs text-slate-500">
-            Grouped by Item number preserving Item name separately from order Text.
+            Grouped by Item number preserving Item name separately from order
+            Text.
           </p>
         </div>
 

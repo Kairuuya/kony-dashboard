@@ -82,7 +82,10 @@ export function uploadWorkbook(
 
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable && onProgress) {
-        const pct = Math.min(100, Math.round((event.loaded / event.total) * 100))
+        const pct = Math.min(
+          100,
+          Math.round((event.loaded / event.total) * 100),
+        )
         onProgress(pct)
       }
     }
@@ -110,7 +113,11 @@ export function uploadWorkbook(
         }
         if (body.error) {
           reject(
-            new ApiRequestError(xhr.status, body.error.code, body.error.message),
+            new ApiRequestError(
+              xhr.status,
+              body.error.code,
+              body.error.message,
+            ),
           )
           return
         }

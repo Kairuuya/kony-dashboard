@@ -1,5 +1,5 @@
-import { useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { FileSpreadsheet, Upload } from 'lucide-react'
+import { type ChangeEvent, type DragEvent, useRef, useState } from 'react'
 
 interface ImportDropzoneProps {
   onSelectFile: (file: File) => void
@@ -21,8 +21,9 @@ export function ImportDropzone({
     if (!file) {
       return
     }
-    if (!file.name.toLowerCase().endsWith('.xlsx')) {
-      setClientError('Only .xlsx Excel workbooks are accepted.')
+    const lower = file.name.toLowerCase()
+    if (!lower.endsWith('.xlsx') && !lower.endsWith('.xlsm')) {
+      setClientError('Only .xlsx or .xlsm Excel workbooks are accepted.')
       return
     }
     if (file.size > 25 * 1024 * 1024) {
@@ -47,7 +48,8 @@ export function ImportDropzone({
 
   return (
     <div>
-      <div
+      <section
+        aria-label="Excel workbook dropzone"
         onDragOver={(e) => {
           e.preventDefault()
           setDragging(true)
@@ -63,17 +65,18 @@ export function ImportDropzone({
       >
         <Upload className="h-7 w-7 text-slate-500" />
         <p className="mt-3 text-sm font-medium text-slate-900">
-          Drop full AX `.xlsx` export here, or browse
+          Drop full AX `.xlsx` or `.xlsm` export here, or browse
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          Expected worksheet: Sheet1 with 12 required AX columns (max 25 MiB).
+          Expected worksheet: raw_ax or Sheet1 with required AX columns (max 25
+          MiB).
         </p>
 
         <input
           ref={inputRef}
           type="file"
-          accept=".xlsx"
-          aria-label="Select XLSX workbook"
+          accept=".xlsx,.xlsm"
+          aria-label="Select XLSX or XLSM workbook"
           onChange={handleChange}
           disabled={disabled}
           className="sr-only"
@@ -84,7 +87,7 @@ export function ImportDropzone({
           onClick={() => inputRef.current?.click()}
           className="mt-4 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-50"
         >
-          Choose .xlsx file
+          Choose .xlsx / .xlsm file
         </button>
 
         {selectedFile && (
@@ -96,7 +99,7 @@ export function ImportDropzone({
             </span>
           </div>
         )}
-      </div>
+      </section>
 
       {clientError && (
         <p role="alert" className="mt-2 text-xs text-red-700">

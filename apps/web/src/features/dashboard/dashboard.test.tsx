@@ -5,41 +5,90 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createAppQueryClient } from '../../app/providers'
 import { DashboardPage } from './dashboard-page'
 
+vi.mock('./components/echarts-box', () => ({
+  EChartsBox: () => <div data-testid="echarts-box" />,
+}))
+
 describe('DashboardPage', () => {
   afterEach(() => {
     vi.restoreAllMocks()
   })
 
-  it('renders source-faithful KPI labels without invented units or OEE claims', async () => {
+  it('renders the 13-item AX Data dashboard and snapshot switcher', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
       const url = typeof input === 'string' ? input : input.toString()
       if (url.includes('/api/v1/dashboard/summary')) {
         return Promise.resolve(
           new Response(
             JSON.stringify({
-              productionOrderCount: 16377,
-              openOrderCount: 80,
-              quantitySum: '123456.000',
-              distinctItemCount: 518,
-              workCenterCount: 37,
-              casefoldVariantGroups: 6,
+              productionOrderCount: 370,
+              openOrderCount: 0,
+              quantitySum: '500000.000',
+              distinctItemCount: 50,
+              workCenterCount: 18,
+              casefoldVariantGroups: 0,
               latestImportBatchId: 'b-1',
-              latestImportFilename: 'Data Ax Sistem.xlsx',
-              latestAppliedAt: '2026-11-30T08:00:00Z',
-              minScheduleDate: '2023-01-03',
-              maxScheduleDate: '2026-05-30',
+              latestImportFilename: 'Project KONY Dashboard - UAT 02.xlsm',
+              latestAppliedAt: '2026-12-05T08:00:00Z',
+              minScheduleDate: '2026-09-01',
+              maxScheduleDate: '2026-11-03',
               activeSnapshotId: 'b-1',
               activeSnapshotState: 'applied',
-              activeSnapshotFilename: 'Data Ax Sistem.xlsx',
+              activeSnapshotFilename: 'Project KONY Dashboard - UAT 02.xlsm',
             }),
             { status: 200, headers: { 'Content-Type': 'application/json' } },
           ),
         )
       }
-      if (url.includes('/api/v1/analytics/module-trend')) {
+      if (url.includes('/api/v1/analytics/ax-dashboard')) {
         return Promise.resolve(
           new Response(
-            JSON.stringify({ granularity: 'month', periods: [], series: [] }),
+            JSON.stringify({
+              periodStatus: 'VALID PERIOD',
+              startDate: '2026-09-01',
+              endDate: '2026-09-30',
+              minAvailableDate: '2026-09-01',
+              maxAvailableDate: '2026-11-03',
+              whePercent: 98.53,
+              productivityIndexKgPerMh: 131.7,
+              planningProductivityIndex: 131.7,
+              productionLossKg: 320,
+              productionLossPercent: 1.02,
+              planningTonnageKg: 31520,
+              actualMaterialInputKg: 31200,
+              actualOutputKg: 30880,
+              productionAchievementPercent: 98.98,
+              loadingBreakdown: {
+                production: 46,
+                packing: 9.99,
+                prepare: 6.65,
+                dailyActivity: 74.83,
+                pouring: 20.57,
+                spray: 6.5,
+                additional: 32.6,
+                supporting: 8,
+              },
+              loadingDonut: {
+                utilizedHours: 192,
+                remainingHours: 0,
+                overloadHours: 13.14,
+                totalLoading: 205.14,
+                availableWorking: 192,
+              },
+              trends: [],
+              machinePerformance: [],
+              dataCompleteness: {
+                productionTotal: 7,
+                productionCompleted: 6,
+                productionPercent: 85.71,
+                workingDaysTotal: 2,
+                workingDaysCovered: 2,
+                workingHoursPercent: 100,
+                unresolvedCount: 2,
+                dashboardDataStatus: 'DATA INCOMPLETE',
+                unresolvedIssues: [],
+              },
+            }),
             { status: 200, headers: { 'Content-Type': 'application/json' } },
           ),
         )
@@ -52,17 +101,12 @@ describe('DashboardPage', () => {
           ),
         )
       }
-      return Promise.resolve(
-        new Response(JSON.stringify({ data: [] }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        }),
-      )
+      return Promise.resolve(new Response('{}', { status: 200 }))
     })
 
-    const qc = createAppQueryClient()
+    const queryClient = createAppQueryClient()
     render(
-      <QueryClientProvider client={qc}>
+      <QueryClientProvider client={queryClient}>
         <MemoryRouter>
           <DashboardPage />
         </MemoryRouter>
@@ -70,18 +114,13 @@ describe('DashboardPage', () => {
     )
 
     await waitFor(() => {
-      expect(screen.getByText((16377).toLocaleString())).toBeInTheDocument()
+      expect(screen.getByText('VALID PERIOD')).toBeInTheDocument()
     })
-
-    expect(screen.getByText('Production Orders')).toBeInTheDocument()
-    expect(screen.getByText('Open / Active Orders')).toBeInTheDocument()
-    expect(screen.getByText('Total Quantity')).toBeInTheDocument()
-    expect(screen.getByText('Quantity (unit not supplied)')).toBeInTheDocument()
-    expect(screen.getByText('Distinct Items')).toBeInTheDocument()
-    expect(screen.getByText('Work Centers in Dataset')).toBeInTheDocument()
-
-    // Ensure no fabricated metrics appear
-    const text = document.body.textContent ?? ''
-    expect(text).not.toMatch(/\bOEE\b|\bAvailability\b|\bDowntime\b|\bkg\b/i)
+    expect(screen.getByText('WHE (%)')).toBeInTheDocument()
+    expect(screen.getByText('Loading Hours Breakdown (MH)')).toBeInTheDocument()
+    expect(screen.getByText('Machine Performance Analyst')).toBeInTheDocument()
+    expect(
+      screen.getByText('Data Completeness and Validation'),
+    ).toBeInTheDocument()
   })
 })

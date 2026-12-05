@@ -184,7 +184,8 @@ func NewService(repo Repository, store storage.ObjectStore, maxUploadBytes int64
 
 func (s *service) Create(ctx context.Context, input CreateImportInput) (ImportBatch, error) {
 	cleanName := sanitizeFilename(input.Filename)
-	if !strings.EqualFold(filepath.Ext(cleanName), ".xlsx") {
+	ext := filepath.Ext(cleanName)
+	if !strings.EqualFold(ext, ".xlsx") && !strings.EqualFold(ext, ".xlsm") {
 		return ImportBatch{}, ErrInvalidFileFormat
 	}
 

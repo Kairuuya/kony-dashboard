@@ -1,12 +1,12 @@
+import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react'
 import {
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useMemo,
   useState,
-  type ReactNode,
 } from 'react'
-import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react'
 
 export type ToastTone = 'success' | 'error' | 'info'
 
@@ -60,7 +60,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div
+      <section
         aria-live="polite"
         aria-label="Notifications"
         className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-full max-w-sm flex-col gap-2 px-4 sm:px-0"
@@ -102,7 +102,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             </button>
           </div>
         ))}
-      </div>
+      </section>
     </ToastContext.Provider>
   )
 }

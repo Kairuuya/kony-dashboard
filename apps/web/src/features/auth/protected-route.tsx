@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { ErrorBanner, PageSkeleton } from '../../components/ui/query-states'
-import { useCurrentUser } from './use-current-user'
 import type { UserRole } from './types'
+import { useCurrentUser } from './use-current-user'
 
 interface ProtectedRouteProps {
   allowedRoles?: readonly UserRole[]
@@ -57,8 +57,8 @@ export function ProtectedRoute({
             Access restricted
           </h1>
           <p className="mt-2 text-sm text-slate-600">
-            Your current role ({user.role}) does not have permission to view this
-            section.
+            Your current role ({user.role}) does not have permission to view
+            this section.
           </p>
           <div className="mt-4">
             <Link

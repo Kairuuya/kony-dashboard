@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
 import { AlertCircle, Inbox, RefreshCw } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 interface ErrorBannerProps {
   message: string
@@ -52,10 +52,10 @@ export function TableSkeleton({
 
 export function PageSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <div
+    <output
       aria-busy="true"
       aria-label="Loading content"
-      className="space-y-4 animate-pulse"
+      className="block space-y-4 animate-pulse"
     >
       <div className="h-7 w-48 rounded-lg bg-slate-200/80" />
       <div className="rounded-xl border border-slate-200/90 bg-white p-5 space-y-3">
@@ -63,7 +63,7 @@ export function PageSkeleton({ rows = 4 }: { rows?: number }) {
           <div key={key} className="h-4 w-full rounded bg-slate-100" />
         ))}
       </div>
-    </div>
+    </output>
   )
 }
 

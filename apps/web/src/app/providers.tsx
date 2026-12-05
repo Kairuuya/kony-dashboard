@@ -1,9 +1,9 @@
-import { useState, type ReactNode } from 'react'
 import {
   MutationCache,
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query'
+import { type ReactNode, useState } from 'react'
 import { ToastProvider } from '../components/ui/toast'
 import { trackUxEvent } from '../lib/telemetry'
 

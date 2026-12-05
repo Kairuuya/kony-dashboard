@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ChevronDown,
@@ -10,6 +9,7 @@ import {
   Settings,
   Users,
 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { logoutSession } from '../../features/auth/api'
 import type { CurrentUser, UserRole } from '../../features/auth/types'
