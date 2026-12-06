@@ -44,7 +44,7 @@ func TestCalculateMetrics_EditableWorkHours(t *testing.T) {
 		LossKemasan:         0.02,
 	})
 
-	// LoadingHours = (20 * 3 * 720) / 3600 = 12.0 (uses standard MP=3)
+	// LoadingHours = 20 * 3 * 720 / 3600 = 12.0 person-hours
 	if math.Abs(m.LoadingHours-12.0) > 0.0001 {
 		t.Fatalf("expected LoadingHours 12.0, got %v", m.LoadingHours)
 	}
@@ -52,9 +52,35 @@ func TestCalculateMetrics_EditableWorkHours(t *testing.T) {
 	if math.Abs(m.WorkingHours-26.0) > 0.0001 {
 		t.Fatalf("expected WorkingHours 26.0, got %v", m.WorkingHours)
 	}
-	// LossPacking = 700 * 0.02 = 14.0
-	if math.Abs(m.LossPacking-14.0) > 0.0001 {
-		t.Fatalf("expected LossPacking 14.0, got %v", m.LossPacking)
+	// Loss Packing is the planned shortfall (720 - 700) * 1.25 = 25.0
+	if math.Abs(m.LossPacking-25.0) > 0.0001 {
+		t.Fatalf("expected LossPacking 25.0, got %v", m.LossPacking)
+	}
+}
+
+func TestCalculateMetrics_SmallerCrewKeepsStandardLoad(t *testing.T) {
+	metrics := CalculateMetrics(MetricInput{
+		Quantity: 4, CycleTimeSec: 148, ManPower: 4, ActualEmployeeCount: 2,
+	})
+	if metrics.EffectiveCycleTimeSec != 296 || metrics.WorkingHours != 16 ||
+		math.Abs(metrics.LoadingHours-2368.0/3600) > 1e-8 {
+		t.Fatalf("expected 296 seconds for four products with two staff: %+v", metrics)
+	}
+}
+
+func TestCalculateMetrics_BalancesPlannedAndActualWeight(t *testing.T) {
+	input := MetricInput{Quantity: 10, AktualQtyKemasan: 10, BeratPerKemasan: 220}
+	if actual := CalculateMetrics(input); actual.AktualBeratKg != 2200 || actual.LossPacking != 0 {
+		t.Fatalf("matching ERP and actual quantities should balance: %+v", actual)
+	}
+	measured := 2180.0
+	input.ActualWeightKg = &measured
+	if actual := CalculateMetrics(input); actual.AktualBeratKg != 2180 || actual.LossPacking != 20 {
+		t.Fatalf("measured weight should account for loss at equal quantity: %+v", actual)
+	}
+	measured = 2250
+	if actual := CalculateMetrics(input); actual.LossPacking != 0 || actual.OverPlanningKg != 50 {
+		t.Fatalf("surplus should stay separate from loss: %+v", actual)
 	}
 }
 

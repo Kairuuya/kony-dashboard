@@ -2,8 +2,12 @@ import type {
   CreateRepackingOrderInput,
   Employee,
   MasterCycleTime,
+  PackingActivityLog,
+  PackingActivityStandard,
   RepackingDashboardSummary,
   RepackingImportSummary,
+  CycleReviewChoices,
+  RepackingImportPreview,
   RepackingOrderView,
   UpdateRepackingOrderInput,
   WorkCenterMaster,
@@ -27,8 +31,90 @@ async function handleJson<T>(res: Response): Promise<T> {
   return (await res.json()) as T
 }
 
-export async function fetchRepackingDashboard(): Promise<RepackingDashboardSummary> {
-  const res = await fetch('/api/v1/repacking/dashboard', {
+export async function deleteRepackingRecord(input: {
+  type:
+    | 'orders'
+    | 'source-orders'
+    | 'masters/employees'
+    | 'masters/work-centers'
+    | 'masters/cycle-times'
+    | 'activities'
+    | 'activities/standards'
+  id: string | number
+}): Promise<void> {
+  const res = await fetch(
+    '/api/v1/repacking/' + input.type + '/' + encodeURIComponent(input.id),
+    {
+      method: 'DELETE',
+      credentials: 'same-origin',
+    },
+  )
+  if (!res.ok) await handleJson(res)
+}
+
+export async function fetchPackingActivities(): Promise<PackingActivityLog[]> {
+  const res = await fetch('/api/v1/repacking/activities', {
+    credentials: 'same-origin',
+  })
+  return (await handleJson<{ items: PackingActivityLog[] }>(res)).items
+}
+
+export async function fetchPackingActivityStandards(): Promise<
+  PackingActivityStandard[]
+> {
+  const res = await fetch('/api/v1/repacking/activities/standards', {
+    credentials: 'same-origin',
+  })
+  return (await handleJson<{ items: PackingActivityStandard[] }>(res)).items
+}
+
+export async function savePackingActivity(
+  input: Pick<
+    PackingActivityLog,
+    | 'id'
+    | 'date'
+    | 'workCenter'
+    | 'mode'
+    | 'standardId'
+    | 'occurrences'
+    | 'employeeNames'
+    | 'rawAxId'
+  >,
+): Promise<PackingActivityLog> {
+  const res = await fetch('/api/v1/repacking/activities', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  return handleJson<PackingActivityLog>(res)
+}
+
+export async function savePackingActivityStandard(
+  input: PackingActivityStandard,
+): Promise<PackingActivityStandard> {
+  const res = await fetch('/api/v1/repacking/activities/standards', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  return handleJson<PackingActivityStandard>(res)
+}
+
+export async function fetchRepackingDashboard(
+  includeOptional = false,
+  range?: { from: string; to: string },
+  workCenter?: string,
+): Promise<RepackingDashboardSummary> {
+  const params = new URLSearchParams()
+  if (includeOptional) params.set('includeOptional', 'true')
+  if (range?.from) params.set('from', range.from)
+  if (range?.to) params.set('to', range.to)
+  if (workCenter) params.set('workCenter', workCenter)
+  const query = params.toString()
+  const path = '/api/v1/repacking/dashboard' + (query ? '?' + query : '')
+  const res = await fetch(path, {
     credentials: 'same-origin',
   })
   return handleJson<RepackingDashboardSummary>(res)
@@ -38,8 +124,15 @@ export async function fetchRepackingOrders(): Promise<RepackingOrderView[]> {
   const res = await fetch('/api/v1/repacking/orders', {
     credentials: 'same-origin',
   })
-  const data = await handleJson<{ items: RepackingOrderView[] }>(res)
-  return data.items
+  const data = await handleJson<{
+    items: (Omit<RepackingOrderView, 'missingMasters'> & {
+      missingMasters?: string[] | null
+    })[]
+  }>(res)
+  return data.items.map((item) => ({
+    ...item,
+    missingMasters: item.missingMasters ?? [],
+  }))
 }
 
 export async function createRepackingOrder(
@@ -70,17 +163,62 @@ export async function updateRepackingOrder(
   return handleJson<unknown>(res)
 }
 
+type WorkbookInput = { file: File; cycleReviewChoices?: CycleReviewChoices }
+
+function workbookForm(input: WorkbookInput): FormData {
+  const form = new FormData()
+  form.append('file', input.file)
+  if (input.cycleReviewChoices) {
+    form.append('cycleReviewChoices', JSON.stringify(input.cycleReviewChoices))
+  }
+  return form
+}
+
 export async function importRepackingWorkbook(
-  file: File,
+  input: WorkbookInput,
 ): Promise<RepackingImportSummary> {
-  const formData = new FormData()
-  formData.append('file', file)
+  const formData = workbookForm(input)
   const res = await fetch('/api/v1/repacking/import', {
     method: 'POST',
     credentials: 'same-origin',
     body: formData,
   })
   return handleJson<RepackingImportSummary>(res)
+}
+
+export async function previewRepackingWorkbook(
+  input: WorkbookInput,
+): Promise<RepackingImportPreview> {
+  const formData = workbookForm(input)
+  const res = await fetch('/api/v1/repacking/import/preview', {
+    method: 'POST',
+    credentials: 'same-origin',
+    body: formData,
+  })
+  return handleJson<RepackingImportPreview>(res)
+}
+
+export async function confirmRepackingImportAlias(
+  input: WorkbookInput & {
+    itemNumber: string
+    workCenter: string
+    legacyName: string
+    sourceWorkCenter?: string
+  },
+): Promise<RepackingImportPreview> {
+  const formData = workbookForm(input)
+  formData.append('itemNumber', input.itemNumber)
+  formData.append('workCenter', input.workCenter)
+  formData.append('legacyName', input.legacyName)
+  if (input.sourceWorkCenter) {
+    formData.append('sourceWorkCenter', input.sourceWorkCenter)
+  }
+  const res = await fetch('/api/v1/repacking/import/preview/alias', {
+    method: 'POST',
+    credentials: 'same-origin',
+    body: formData,
+  })
+  return handleJson<RepackingImportPreview>(res)
 }
 
 export async function fetchEmployees(): Promise<Employee[]> {

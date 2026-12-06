@@ -6,6 +6,7 @@ interface ModalProps {
   open: boolean
   title: string
   description?: string
+  wide?: boolean
   onClose: () => void
   children: ReactNode
 }
@@ -17,11 +18,17 @@ export function Modal({
   open,
   title,
   description,
+  wide = false,
   onClose,
   children,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (!open) {
@@ -34,11 +41,12 @@ export function Modal({
 
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    panelRef.current?.focus()
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault()
-        onClose()
+        onCloseRef.current()
         return
       }
       if (event.key === 'Tab' && panelRef.current) {
@@ -70,7 +78,7 @@ export function Modal({
       window.removeEventListener('keydown', handleKeyDown)
       previousFocusRef.current?.focus()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) {
     return null
@@ -90,7 +98,8 @@ export function Modal({
       />
       <div
         ref={panelRef}
-        className="animate-modal-panel relative z-10 w-full max-w-md rounded-xl border border-slate-200/90 bg-white p-6 shadow-2xl"
+        tabIndex={-1}
+        className={`animate-modal-panel relative z-10 max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-xl border border-slate-200/90 bg-white p-6 shadow-2xl ${wide ? 'max-w-2xl' : 'max-w-md'}`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-3.5">
           <div>

@@ -17,6 +17,7 @@ type ParsedWorkbook struct {
 	Employees    []Employee
 	CycleTimes   []MasterCycleTime
 	WorkCenters  []WorkCenter
+	RawAXSkipped int
 	SkippedCount int
 }
 
@@ -47,6 +48,7 @@ func ParseWorkbook(r io.Reader, filename string) (*ParsedWorkbook, error) {
 			return nil, err
 		}
 		out.RawAX = rows
+		out.RawAXSkipped = skipped
 		out.SkippedCount += skipped
 	}
 
@@ -88,7 +90,7 @@ func ParseWorkbook(r io.Reader, filename string) (*ParsedWorkbook, error) {
 }
 
 func parseRawAXSheet(f *excelize.File, sheet string) ([]RawAXRow, int, error) {
-	rows, err := f.GetRows(sheet)
+	rows, err := f.GetRows(sheet, excelize.Options{RawCellValue: true})
 	if err != nil {
 		return nil, 0, fmt.Errorf("read sheet %s: %w", sheet, err)
 	}
@@ -96,17 +98,26 @@ func parseRawAXSheet(f *excelize.File, sheet string) ([]RawAXRow, int, error) {
 		return nil, 0, nil
 	}
 	col := headerMap(rows[0])
+	props, err := f.GetWorkbookProps()
+	if err != nil {
+		return nil, 0, fmt.Errorf("read workbook properties: %w", err)
+	}
+	date1904 := props.Date1904 != nil && *props.Date1904
 	var result []RawAXRow
 	skipped := 0
-	for _, r := range rows[1:] {
+	for i, r := range rows[1:] {
+		if strings.TrimSpace(strings.Join(r, "")) == "" {
+			continue
+		}
 		prod := cellVal(r, col, "production")
 		if prod == "" {
 			skipped++
 			continue
 		}
 		qty, _ := parseFloat(cellVal(r, col, "quantity"))
-		schedDate := parseDatePtr(cellVal(r, col, "schedule_date", "scheduledate"))
+		schedDate := parseDatePtr(cellVal(r, col, "schedule_date", "scheduledate"), date1904)
 		result = append(result, RawAXRow{
+			SourceRow:       i + 2,
 			Production:      prod,
 			ItemNumber:      cellVal(r, col, "item_number", "itemnumber"),
 			Text:            cellVal(r, col, "text"),
@@ -114,11 +125,11 @@ func parseRawAXSheet(f *excelize.File, sheet string) ([]RawAXRow, int, error) {
 			Status:          cellVal(r, col, "status"),
 			RemainStatus:    cellVal(r, col, "remain_status", "remainstatus"),
 			Pool:            cellVal(r, col, "pool"),
-			WorkCenter:      cellVal(r, col, "work_center", "workcenter"),
+			WorkCenter:      sourceCellVal(r, col, "work_center", "workcenter"),
 			ProductionBatch: cellVal(r, col, "production_batch", "productionbatch"),
 			ScheduleDate:    schedDate,
 			ModuleID:        cellVal(r, col, "moduleid", "module_id"),
-			ItemName:        NormalizeItemName(cellVal(r, col, "item_name", "itemname")),
+			ItemName:        sourceCellVal(r, col, "item_name", "itemname"),
 		})
 	}
 	return result, skipped, nil
@@ -163,17 +174,18 @@ func parseCycleTimeSheet(f *excelize.File, sheet string) ([]MasterCycleTime, int
 	col := headerMap(rows[0])
 	var result []MasterCycleTime
 	skipped := 0
-	for _, r := range rows[1:] {
+	for index, r := range rows[1:] {
 		itemNo := NormalizeItemName(cellVal(r, col, "item_number", "itemnumber", "item_name", "itemname"))
 		wc := cellVal(r, col, "work_center", "workcenter")
 		ct, ctOk := parseFloat(cellVal(r, col, "cycletime_(s)", "cycle_time_(s)", "cycle_time", "cycletime", "cycle_time_sec", "ct"))
 		mp, mpOk := parseFloat(cellVal(r, col, "mp", "man_power", "manpower"))
 		berat, bOk := parseFloat(cellVal(r, col, "berat_per_kemasan_(kg)", "berat_per_kemasan", "weight_per_pack"))
-		if itemNo == "" || wc == "" || !ctOk || ct <= 0 || !mpOk || mp <= 0 || !bOk || berat <= 0 {
+		if itemNo == "" || !ctOk || ct <= 0 || !mpOk || mp <= 0 || !bOk || berat <= 0 {
 			skipped++
 			continue
 		}
 		result = append(result, MasterCycleTime{
+			SourceRow:       index + 2,
 			ItemNumber:      itemNo,
 			WorkCenter:      wc,
 			CycleTimeSec:    ct,
@@ -239,9 +251,13 @@ func headerMap(headers []string) map[string]int {
 }
 
 func cellVal(row []string, col map[string]int, keys ...string) string {
+	return strings.TrimSpace(sourceCellVal(row, col, keys...))
+}
+
+func sourceCellVal(row []string, col map[string]int, keys ...string) string {
 	for _, k := range keys {
 		if idx, ok := col[k]; ok && idx < len(row) {
-			return strings.TrimSpace(row[idx])
+			return row[idx]
 		}
 	}
 	return ""
@@ -259,7 +275,7 @@ func parseFloat(s string) (float64, bool) {
 	return v, true
 }
 
-func parseDatePtr(s string) *time.Time {
+func parseDatePtr(s string, date1904 bool) *time.Time {
 	if s == "" {
 		return nil
 	}
@@ -269,7 +285,7 @@ func parseDatePtr(s string) *time.Time {
 		}
 	}
 	if serial, err := strconv.ParseFloat(s, 64); err == nil && serial > 20000 {
-		if t, err := excelize.ExcelDateToTime(serial, false); err == nil {
+		if t, err := excelize.ExcelDateToTime(serial, date1904); err == nil {
 			return &t
 		}
 	}

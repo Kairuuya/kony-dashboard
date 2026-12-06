@@ -22,7 +22,7 @@ func buildTestRepackingWorkbook(t *testing.T) []byte {
 	})
 	_ = f.SetSheetRow("raw_ax", "A2", &[]any{
 		"260831012", "ITM-001", "Repack 500g", 1000, "Scheduled",
-		"Material", "REPACK", "PACK-01", "BATCH-01",
+		"Material", "REPACK", "PACK-81", "BATCH-01",
 		"2026-12-05", "MOD-1", "Kony Repack 500g",
 	})
 
@@ -41,7 +41,7 @@ func buildTestRepackingWorkbook(t *testing.T) []byte {
 		"Item number", "Work center", "Cycle Time", "MP", "Berat per kemasan",
 	})
 	_ = f.SetSheetRow("master_cycletime", "A2", &[]any{
-		"ITM-001", "PACK-01", 18, 2, 0.5,
+		"ITM-001", "PACK-81", 18, 2, 0.5,
 	})
 
 	// Sheet master_work_center
@@ -50,7 +50,7 @@ func buildTestRepackingWorkbook(t *testing.T) []byte {
 		"Work Center", "Machine Type", "Pairing Work Center", "Status",
 	})
 	_ = f.SetSheetRow("master_work_center", "A2", &[]any{
-		"PACK-01", "packing", "PROSES-01", "active",
+		"PACK-81", "packing", "PROSES-01", "active",
 	})
 
 	_ = f.DeleteSheet("Sheet1")

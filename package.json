@@ -2,7 +2,9 @@
   "name": "kony-dashboard",
   "private": true,
   "scripts": {
-    "dev:web": "pnpm --dir apps/web dev",
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "node scripts/dev.mjs api",
+    "dev:web": "node scripts/dev.mjs web",
     "build:web": "pnpm --dir apps/web build",
     "lint:web": "pnpm --dir apps/web lint",
     "typecheck:web": "pnpm --dir apps/web typecheck",

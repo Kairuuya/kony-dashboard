@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 
 export interface AutocompleteOption {
   value: string
+  label?: string
   subtitle?: string
   badge?: string
 }
@@ -23,6 +24,7 @@ interface AutocompleteInputProps {
   emptyLabel?: string
   onDraftChange?: (draft: string) => void
   onCommit: (nextValue: string) => void
+  onOptionSelect?: (value: string) => void
 }
 
 function HighlightMatch({ text, needle }: { text: string; needle: string }) {
@@ -58,6 +60,7 @@ export function AutocompleteInput({
   emptyLabel = 'No matching suggestions',
   onDraftChange,
   onCommit,
+  onOptionSelect,
 }: AutocompleteInputProps) {
   const listboxId = useId()
   const containerRef = useRef<HTMLDivElement>(null)
@@ -94,7 +97,7 @@ export function AutocompleteInput({
     return () => document.removeEventListener('mousedown', onPointerDown)
   }, [open])
 
-  function commitImmediate(nextVal: string) {
+  function commitImmediate(nextVal: string, isOption = false) {
     if (timerRef.current !== undefined) {
       window.clearTimeout(timerRef.current)
       timerRef.current = undefined
@@ -103,11 +106,18 @@ export function AutocompleteInput({
     setOpen(false)
     setActiveIndex(0)
     onDraftChange?.(nextVal)
-    onCommit(nextVal)
+    if (isOption && onOptionSelect) onOptionSelect(nextVal)
+    else onCommit(nextVal)
   }
 
   return (
-    <div ref={containerRef} className={wrapperClassName}>
+    <div
+      ref={containerRef}
+      className={wrapperClassName}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+      }}
+    >
       {showSearchIcon && (
         <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
       )}
@@ -142,6 +152,10 @@ export function AutocompleteInput({
         }}
         onKeyDown={(e) => {
           if (e.key === 'Escape') {
+            if (showDropdown) {
+              e.preventDefault()
+              e.stopPropagation()
+            }
             setOpen(false)
             return
           }
@@ -163,7 +177,7 @@ export function AutocompleteInput({
             e.preventDefault()
             const chosen = options[clampedIndex]
             if (chosen) {
-              commitImmediate(chosen.value)
+              commitImmediate(chosen.value, true)
             }
           }
         }}
@@ -198,7 +212,7 @@ export function AutocompleteInput({
                       onMouseEnter={() => setActiveIndex(idx)}
                       onMouseDown={(e) => {
                         e.preventDefault()
-                        commitImmediate(opt.value)
+                        commitImmediate(opt.value, true)
                       }}
                       className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs transition ${
                         isActive
@@ -208,7 +222,10 @@ export function AutocompleteInput({
                     >
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-mono font-semibold text-slate-900">
-                          <HighlightMatch text={opt.value} needle={trimmed} />
+                          <HighlightMatch
+                            text={opt.label ?? opt.value}
+                            needle={trimmed}
+                          />
                         </p>
                         {opt.subtitle && (
                           <p className="truncate text-[11px] text-slate-500">

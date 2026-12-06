@@ -2,17 +2,19 @@ import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+const apiTarget = `http://127.0.0.1:${process.env.KONY_API_PORT ?? '8080'}`
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8080',
+        target: apiTarget,
         changeOrigin: false,
       },
       '/health': {
-        target: 'http://127.0.0.1:8080',
+        target: apiTarget,
         changeOrigin: false,
       },
     },

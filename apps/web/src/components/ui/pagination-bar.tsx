@@ -3,6 +3,7 @@ interface PaginationBarProps {
   totalPages: number
   totalItems: number
   isFetching?: boolean
+  language?: 'id' | 'en'
   onPageChange: (nextPage: number) => void
 }
 
@@ -11,14 +12,18 @@ export function PaginationBar({
   totalPages,
   totalItems,
   isFetching = false,
+  language = 'en',
   onPageChange,
 }: PaginationBarProps) {
   const safeTotalPages = Math.max(1, totalPages)
+  const indonesian = language === 'id'
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
-      <span>
-        Page {page} of {safeTotalPages} ({totalItems.toLocaleString()} items)
-        {isFetching ? ' · Updating...' : ''}
+      <span aria-live="polite">
+        {indonesian
+          ? `Halaman ${page} dari ${safeTotalPages} (${totalItems.toLocaleString('id-ID')} data)`
+          : `Page ${page} of ${safeTotalPages} (${totalItems.toLocaleString()} items)`}
+        {isFetching ? (indonesian ? ' · Memperbarui…' : ' · Updating...') : ''}
       </span>
       <div className="flex items-center gap-2">
         <button
@@ -27,7 +32,7 @@ export function PaginationBar({
           onClick={() => onPageChange(Math.max(1, page - 1))}
           className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
         >
-          Previous
+          {indonesian ? 'Sebelumnya' : 'Previous'}
         </button>
         <button
           type="button"
@@ -35,7 +40,7 @@ export function PaginationBar({
           onClick={() => onPageChange(page + 1)}
           className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
         >
-          Next
+          {indonesian ? 'Berikutnya' : 'Next'}
         </button>
       </div>
     </div>

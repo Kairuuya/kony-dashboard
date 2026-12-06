@@ -1,5 +1,11 @@
-import { lazy, type ReactNode, Suspense } from 'react'
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
+import { useCurrentUser } from '../features/auth/use-current-user'
+import { lazy, type ReactNode, Suspense, useEffect } from 'react'
+import {
+  createBrowserRouter,
+  Navigate,
+  RouterProvider,
+  useRouteError,
+} from 'react-router-dom'
 import { PageSkeleton } from '../components/ui/query-states'
 import { ProtectedRoute } from '../features/auth/protected-route'
 import { AppShell } from '../layouts/app-shell'
@@ -99,9 +105,23 @@ const RepackingDashboardPage = lazy(() =>
     default: m.RepackingDashboardPage,
   })),
 )
+function RepackingOrdersRoute() {
+  const { user } = useCurrentUser()
+  return withSuspense(
+    <RepackingOrdersPage
+      canManage={user?.role === 'admin' || user?.role === 'production_manager'}
+    />,
+  )
+}
+
 const RepackingOrdersPage = lazy(() =>
   import('../features/repacking/repacking-orders-page').then((m) => ({
     default: m.RepackingOrdersPage,
+  })),
+)
+const RepackingActivitiesPage = lazy(() =>
+  import('../features/repacking/repacking-activities-page').then((m) => ({
+    default: m.RepackingActivitiesPage,
   })),
 )
 const RepackingMastersPage = lazy(() =>
@@ -117,6 +137,34 @@ const RepackingImportPage = lazy(() =>
 
 function withSuspense(node: ReactNode) {
   return <Suspense fallback={<PageSkeleton />}>{node}</Suspense>
+}
+
+function RepackingOrdersError() {
+  const error = useRouteError()
+  useEffect(() => {
+    console.error('Repacking Orders render failed', error)
+  }, [error])
+
+  return (
+    <section
+      role="alert"
+      className="rounded-lg border border-slate-200 bg-white p-5"
+    >
+      <h1 className="font-semibold text-slate-900">
+        Repacking Orders gagal ditampilkan
+      </h1>
+      <p className="mt-1 text-sm text-slate-600">
+        Muat ulang halaman untuk mencoba lagi.
+      </p>
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="mt-4 rounded-md bg-slate-900 px-3 py-2 text-sm text-white"
+      >
+        Muat ulang
+      </button>
+    </section>
+  )
 }
 
 const routes = [
@@ -150,7 +198,16 @@ const routes = [
       { path: 'repacking', element: withSuspense(<RepackingDashboardPage />) },
       {
         path: 'repacking/orders',
-        element: withSuspense(<RepackingOrdersPage />),
+        element: <RepackingOrdersRoute />,
+        errorElement: <RepackingOrdersError />,
+      },
+      {
+        path: 'repacking/activities',
+        element: (
+          <ProtectedRoute allowedRoles={['admin', 'production_manager']}>
+            {withSuspense(<RepackingActivitiesPage />)}
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'repacking/employees',

@@ -49,7 +49,7 @@ export function AppShell() {
           onOpenMobileMenu={() => setMobileOpen(true)}
           onOpenCommandPalette={() => setPaletteOpen(true)}
         />
-        <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 p-4 sm:p-6 lg:p-7">
+        <main className="w-full min-w-0 flex-1 p-4 sm:p-6 lg:p-7">
           <div key={pathname} className="animate-page-enter">
             <Outlet />
           </div>

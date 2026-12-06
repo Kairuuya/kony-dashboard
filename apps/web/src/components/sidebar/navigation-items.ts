@@ -90,6 +90,12 @@ export const NAVIGATION_SECTIONS: readonly NavigationSection[] = [
             roles: ALL_ROLES,
           },
           {
+            label: 'Aktivitas Packing',
+            to: '/repacking/activities',
+            icon: Timer,
+            roles: IMPORT_ROLES,
+          },
+          {
             label: 'Employee',
             to: '/repacking/employees',
             icon: UserCheck,
